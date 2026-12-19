@@ -5,7 +5,7 @@ Inspired by Charles Proxy, it will help open-source intelligence (OSINT) researc
 inspect traffic they are authorized to capture, organize findings by case and
 produce reports that link observations back to their sources.
 
-## Run the desktop skeleton
+## Run the desktop workspace
 
 Install JDK 25 and Apache Maven 3.9. Check that `mvn --version` reports Java 25.
 From the repository root, run these commands in order.
@@ -15,11 +15,18 @@ mvn verify
 mvn javafx:run
 ```
 
-The first command runs JUnit without a display and builds the project. The
-second requires a graphical desktop and opens an empty **Javelin** window
-with a preferred content size of 960 × 640. Close the window to exit.
-Maven resolves JavaFX for the host platform. Traffic capture and inspection
-are planned features.
+The first command builds the project and runs unit and JavaFX tests. The
+second opens the JavaFX desktop. Drag the dividers to resize panels. Use
+**New session** to create an empty session and switch sessions in the list.
+The inspector has Request and Response tabs. Sessions last for this run only.
+Traffic capture and import are planned for later milestones.
+
+Use **Settings** to toggle the dark theme, session list and inspector.
+On normal exit, Javelin saves those three choices locally using Java Preferences.
+Panel widths and sessions are not saved.
+
+The tests require a graphical display. On headless Linux with Xvfb installed,
+use `xvfb-run -a mvn verify`, as the Linux CI jobs do.
 
 ## Start here for a new session
 

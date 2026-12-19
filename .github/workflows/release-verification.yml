@@ -25,5 +25,10 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      - name: Verify Maven project with a virtual display
+        if: runner.os == 'Linux'
+        run: xvfb-run -a mvn --batch-mode --no-transfer-progress verify
+
       - name: Verify Maven project
+        if: runner.os != 'Linux'
         run: mvn --batch-mode --no-transfer-progress verify

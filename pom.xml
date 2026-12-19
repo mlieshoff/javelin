@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>javelin</groupId>
     <artifactId>javelin-desktop</artifactId>
-    <version>0.0.0-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
@@ -15,7 +15,7 @@
     <dependencies>
         <dependency>
             <groupId>org.openjfx</groupId>
-            <artifactId>javafx-graphics</artifactId>
+            <artifactId>javafx-controls</artifactId>
             <version>25.0.2</version>
         </dependency>
         <dependency>
@@ -39,6 +39,9 @@
                 <version>3.5.4</version>
                 <configuration>
                     <failIfNoTests>true</failIfNoTests>
+                    <systemPropertyVariables>
+                        <java.util.prefs.userRoot>${project.build.directory}/test-preferences</java.util.prefs.userRoot>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
             <plugin>
