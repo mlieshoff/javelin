@@ -15,7 +15,7 @@
     <dependencies>
         <dependency>
             <groupId>org.openjfx</groupId>
-            <artifactId>javafx-graphics</artifactId>
+            <artifactId>javafx-controls</artifactId>
             <version>25.0.2</version>
         </dependency>
         <dependency>
@@ -39,6 +39,9 @@
                 <version>3.5.4</version>
                 <configuration>
                     <failIfNoTests>true</failIfNoTests>
+                    <systemPropertyVariables>
+                        <java.util.prefs.userRoot>${project.build.directory}/test-preferences</java.util.prefs.userRoot>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
             <plugin>
