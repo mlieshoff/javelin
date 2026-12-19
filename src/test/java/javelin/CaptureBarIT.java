@@ -94,7 +94,7 @@ class CaptureBarIT {
                 return null;
             });
 
-            assertEquals("HTTP only", toggleProxy());
+            assertEquals("Proxy off", toggleProxy());
             assertThrows(IOException.class, () -> LocalProxyIT.send(port, ""));
 
             String restarted = toggleProxy();

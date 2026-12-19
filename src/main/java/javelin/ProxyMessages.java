@@ -23,6 +23,15 @@ final class ProxyMessages {
         return uri;
     }
 
+    static URI tunnelTarget(String authority) {
+        URI uri = URI.create("https://" + authority);
+        if (!authority.equals(uri.getRawAuthority()) || uri.getHost() == null || uri.getRawUserInfo() != null
+                || uri.getPort() < 1 || uri.getPort() > 65535) {
+            throw new IllegalArgumentException("Expected a host and port");
+        }
+        return uri;
+    }
+
     static FullHttpRequest outbound(FullHttpRequest source, URI uri) {
         String path = uri.getRawPath().isEmpty() ? "/" : uri.getRawPath();
         if (uri.getRawQuery() != null) {

@@ -35,26 +35,36 @@ Panel widths and sessions are not saved.
 The tests require a graphical display. On headless Linux with Xvfb installed,
 use `xvfb-run -a mvn verify`, as the Linux CI jobs do.
 
-## Inspect authorized HTTP traffic
+## Inspect authorized HTTP traffic and tunnel HTTPS
 
 1. Choose **Start proxy**. Javelin opens a new session and displays
    `127.0.0.1` with a port assigned by the operating system.
-2. Configure your test client to use that address as its HTTP proxy. Javelin
-   leaves system settings unchanged. Other local processes can use the listener
-   while it is running, so start it only on a trusted machine.
-3. Send a plain HTTP request to an authorized destination. Select the exchange
-   to see its URL, headers, response status and elapsed time. The inspector
-   shows credentials, tokens and cookies in full. Live traffic stays in memory.
-4. Choose **Stop proxy** and remove the proxy setting from your client. Stopping
+2. Configure your client to use that address as its HTTP proxy. In Firefox,
+   use the same HTTP proxy for HTTPS. Update the port each time you start
+   the proxy. Javelin leaves system settings unchanged. Other local processes
+   can use the listener while it is running, so use a trusted machine.
+3. For plain HTTP, select an exchange to see the URL, headers, response status
+   and elapsed time. Credentials, tokens and cookies appear in full.
+4. For HTTPS, the browser negotiates TLS directly with the destination through
+   the tunnel. No certificate installation is required. When the connection
+   closes, a **CONNECT** row shows the host, port, tunnel status and duration.
+   A browser can reuse one tunnel for many requests. A 200 on that row means
+   the tunnel opened. Individual HTTPS requests and responses remain encrypted.
+5. Choose **Stop proxy** and remove the proxy setting from your client. Stopping
    closes active connections. Starting again creates another session.
 
-The proxy forwards one request per connection. It accepts absolute HTTP URLs
-without embedded user information or fragments. HTTPS tunnels, upgrades and
-streaming are unsupported. Each request and response body is buffered up to
-2 MiB for forwarding and excluded from the inspector. The proxy allows 16
-concurrent connections and a 30-second deadline per connection. It stops
-after displaying 1,000 live exchanges across sessions. Restart Javelin to
-capture more. The proxy never saves, logs or replays captured traffic.
+The proxy accepts absolute HTTP URLs without user information or fragments
+and CONNECT targets with an explicit host and port. It forwards one plain
+HTTP request per connection. HTTP upgrades and plain HTTP streaming are
+unsupported. Each plain HTTP body is buffered up to 2 MiB for forwarding
+and excluded from the inspector. Tunnels relay bytes without inspecting the
+protocol or restricting the destination port.
+
+The proxy allows 16 concurrent connections. Plain HTTP exchanges and tunnel
+setup have a 30-second deadline. Established tunnels close after two minutes
+of inactivity. Capture stops after 1,000 displayed live exchanges across
+sessions. Restart Javelin to capture more. Live traffic stays in memory.
+The proxy never saves, logs or replays captured traffic.
 
 ## Start here for a new session
 

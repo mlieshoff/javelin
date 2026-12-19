@@ -20,7 +20,7 @@ final class CaptureBar extends HBox {
     private static final int LIMIT = 1000;
     private static final int BATCH = 64;
     private final Button toggle = new Button("Start proxy");
-    private final Label address = new Label("HTTP only");
+    private final Label address = new Label("Proxy off");
     private final Runnable beginSession;
     private final Consumer<List<Exchange>> append;
     private final Timeline updates = new Timeline(new KeyFrame(Duration.millis(100), event -> drain()));
@@ -105,7 +105,7 @@ final class CaptureBar extends HBox {
             incoming.clear();
             active = null;
             boolean full = retained == LIMIT;
-            address.setText(error != null ? "Shutdown interrupted" : full ? "Limit reached • restart app" : "HTTP only");
+            address.setText(error != null ? "Shutdown interrupted" : full ? "Limit reached • restart app" : "Proxy off");
             toggle.setText("Start proxy");
             toggle.setDisable(full || error != null);
         }, Platform::runLater);

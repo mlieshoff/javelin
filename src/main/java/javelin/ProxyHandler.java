@@ -15,12 +15,14 @@ import io.netty.handler.codec.http.HttpClientCodec;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpObjectAggregator;
 import io.netty.handler.codec.http.HttpResponseStatus;
+import io.netty.handler.codec.http.HttpServerCodec;
 import io.netty.handler.codec.http.HttpVersion;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -31,6 +33,8 @@ final class ProxyHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
     private Channel client;
     private Channel upstream;
     private FullHttpRequest pending;
+    private ScheduledFuture<?> deadline;
+    private boolean tunnel;
     private boolean started;
     private boolean finished;
     private long start;
@@ -47,7 +51,7 @@ final class ProxyHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
     @Override
     public void channelActive(ChannelHandlerContext context) {
         client = context.channel();
-        var deadline = context.executor().schedule(() -> {
+        deadline = context.executor().schedule(() -> {
             if (finished) {
                 client.close();
             } else {
@@ -78,21 +82,31 @@ final class ProxyHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
             fail(HttpResponseStatus.BAD_REQUEST);
             return;
         }
-        if (HttpMethod.CONNECT.equals(request.method()) || request.headers().contains("Upgrade")) {
+        if (request.headers().contains("Upgrade")) {
             fail(HttpResponseStatus.NOT_IMPLEMENTED);
+            return;
+        }
+        tunnel = HttpMethod.CONNECT.equals(request.method());
+        if (tunnel && request.content().isReadable()) {
+            fail(HttpResponseStatus.BAD_REQUEST);
             return;
         }
         URI target;
         try {
-            target = ProxyMessages.target(request.uri());
+            target = tunnel ? ProxyMessages.tunnelTarget(request.uri()) : ProxyMessages.target(request.uri());
         } catch (IllegalArgumentException invalid) {
             fail(HttpResponseStatus.BAD_REQUEST);
             return;
         }
         method = request.method().name();
         url = request.uri();
-        requestHeaders = ProxyMessages.describe(request.headers());
-        pending = ProxyMessages.outbound(request, target);
+        if (tunnel) {
+            client.config().setAutoRead(false);
+            requestHeaders = "";
+        } else {
+            requestHeaders = ProxyMessages.describe(request.headers());
+            pending = ProxyMessages.outbound(request, target);
+        }
         int port = target.getPort() < 0 ? 80 : target.getPort();
         CompletableFuture.supplyAsync(() -> new InetSocketAddress(target.getHost(), port), resolver)
                 .whenCompleteAsync((address, error) -> {
@@ -111,19 +125,39 @@ final class ProxyHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
     private void connect(InetSocketAddress address) {
         var connection = new Bootstrap().group(client.eventLoop()).channel(NioSocketChannel.class)
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 5000)
-                .handler(new HttpClientCodec()).connect(address);
+                .option(ChannelOption.AUTO_READ, !tunnel)
+                .handler(tunnel ? new TunnelRelay(client) : new HttpClientCodec()).connect(address);
         upstream = connection.channel();
-        upstream.pipeline().addLast(new HttpObjectAggregator(LocalProxy.BODY_LIMIT), new ResponseHandler());
+        if (!tunnel) {
+            upstream.pipeline().addLast(new HttpObjectAggregator(LocalProxy.BODY_LIMIT), new ResponseHandler());
+        }
         connection.addListener(done -> {
             if (finished) {
                 upstream.close();
             } else if (!done.isSuccess()) {
                 fail(HttpResponseStatus.BAD_GATEWAY);
+            } else if (tunnel) {
+                establishTunnel();
             } else {
                 upstream.writeAndFlush(pending).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
                 pending = null;
             }
         });
+    }
+
+    private void establishTunnel() {
+        finished = true;
+        deadline.cancel(false);
+        client.pipeline().remove(this);
+        client.pipeline().remove(HttpObjectAggregator.class);
+        client.pipeline().remove(HttpServerCodec.class);
+        client.closeFuture().addListener(done -> {
+            double elapsed = (System.nanoTime() - start) / 1_000_000.0;
+            capture.accept(new Exchange(method, url, 200, elapsed, "", "", "HTTPS tunnel duration"));
+        });
+        TunnelRelay.establish(client, upstream);
+        // From here the paired relays flush pending writes before closing each other.
+        upstream = null;
     }
 
     private void fail(HttpResponseStatus status) {

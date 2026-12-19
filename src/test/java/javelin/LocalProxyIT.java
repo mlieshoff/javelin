@@ -61,11 +61,11 @@ class LocalProxyIT {
     }
 
     @Test
-    void rejectsTunnelsInvalidTargetsAndSelfForwarding() throws Exception {
+    void rejectsInvalidTargetsAndSelfForwarding() throws Exception {
         try (var proxy = new LocalProxy(entry -> {})) {
             String end = " HTTP/1.1\r\nHost: example.test\r\n\r\n";
 
-            assertTrue(send(proxy.port(), "CONNECT example.test:443" + end).startsWith("HTTP/1.1 501"));
+            assertTrue(send(proxy.port(), "CONNECT example.test" + end).startsWith("HTTP/1.1 400"));
             assertTrue(send(proxy.port(), "GET /" + end).startsWith("HTTP/1.1 400"));
             assertTrue(send(proxy.port(), "GET http://127.0.0.1:" + proxy.port() + end).startsWith("HTTP/1.1 502"));
             assertTrue(send(proxy.port(), "POST http://127.0.0.1/ HTTP/1.1\r\nHost: localhost\r\n"
