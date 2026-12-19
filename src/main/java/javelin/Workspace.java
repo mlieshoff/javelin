@@ -50,6 +50,8 @@ final class Workspace extends BorderPane {
     private Task<List<Exchange>> pending;
     private static final int MAX_IMPORTS = 5;
     private int imports;
+    private int liveSession;
+    private final CaptureBar capture = new CaptureBar(this::beginCapture, this::appendTraffic);
     private final VBox sidebar = createSidebar();
     private final VBox traffic = createTraffic();
     private final VBox inspector = createInspector();
@@ -70,7 +72,7 @@ final class Workspace extends BorderPane {
         SVGPath mark = new SVGPath();
         mark.setContent("M0 10 L24 0 L14 24 L10 14 L20 4 L8 12 Z");
         mark.getStyleClass().add("mark");
-        setTop(bar(mark, label("Javelin", "brand"), spacer(), settings));
+        setTop(bar(mark, label("Javelin", "brand"), spacer(), capture, settings));
         setCenter(panels);
         setBottom(bar(status, spacer(), count));
         arrangePanels();
@@ -102,6 +104,7 @@ final class Workspace extends BorderPane {
 
     private VBox createSidebar() {
         Button add = new Button("+  New session");
+        add.setId("new-session");
         add.setMaxWidth(Double.MAX_VALUE);
         add.setOnAction(event -> newSession());
         sessions.setAccessibleText("Sessions");
@@ -122,6 +125,24 @@ final class Workspace extends BorderPane {
         sessions.getItems().add("Session " + captures.size());
         sessions.getSelectionModel().selectLast();
         sessions.scrollTo(captures.size() - 1);
+    }
+
+    private void beginCapture() {
+        liveSession = captures.size();
+        addSession(new ArrayList<>());
+    }
+
+    private void appendTraffic(List<Exchange> batch) {
+        captures.get(liveSession).addAll(batch);
+        if (sessions.getSelectionModel().getSelectedIndex() == liveSession) {
+            table.getItems().addAll(batch);
+            updateCount();
+        }
+    }
+
+    void shutdown() {
+        cancelImport();
+        capture.shutdown();
     }
 
     private void chooseFile() {
@@ -189,7 +210,7 @@ final class Workspace extends BorderPane {
     private VBox createTraffic() {
         open.setOnAction(event -> chooseFile());
         HBox heading = bar(label("Traffic", "heading"), sessionTitle, spacer(), open);
-        table.setPlaceholder(emptyState("No traffic yet", "Import a HAR file to inspect exchanges."));
+        table.setPlaceholder(emptyState("No traffic yet", "Start the proxy or import a HAR file."));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.getColumns().add(column("Method", 85, Exchange::method));
         table.getColumns().add(column("URL", 280, Exchange::url));
@@ -199,13 +220,17 @@ final class Workspace extends BorderPane {
         sessions.getSelectionModel().selectedIndexProperty().addListener((observable, old, index) -> {
             table.getSelectionModel().clearSelection();
             table.getItems().setAll(index.intValue() < 0 ? List.of() : captures.get(index.intValue()));
-            int size = table.getItems().size();
-            count.setText(size + (size == 1 ? " exchange" : " exchanges"));
+            updateCount();
         });
         VBox.setVgrow(table, Priority.ALWAYS);
         VBox box = new VBox(heading, table);
         box.setMinWidth(320);
         return box;
+    }
+
+    private void updateCount() {
+        int size = table.getItems().size();
+        count.setText(size + (size == 1 ? " exchange" : " exchanges"));
     }
 
     private static TableColumn<Exchange, String> column(String title, int width, Function<Exchange, String> value) {

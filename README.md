@@ -1,6 +1,6 @@
 # Javelin
 
-Javelin is a planned desktop proxy and traffic inspector for **Linux, macOS and Windows**.
+Javelin is a desktop HTTP proxy and traffic inspector for **Linux, macOS and Windows**.
 Inspired by Charles Proxy, it will help open-source intelligence (OSINT) researchers
 inspect traffic they are authorized to capture, organize findings by case and
 produce reports that link observations back to their sources.
@@ -15,7 +15,7 @@ mvn verify
 mvn javafx:run
 ```
 
-The first command builds the project and runs unit and JavaFX tests. The
+The first command builds the project and runs unit and integration tests. The
 second opens the JavaFX desktop. Drag the dividers to resize panels. Use
 **New session** to create an empty session and switch sessions in the list.
 Use **Import HAR** to open an HTTP(S) archive in a new session. Select a row
@@ -34,6 +34,37 @@ Panel widths and sessions are not saved.
 
 The tests require a graphical display. On headless Linux with Xvfb installed,
 use `xvfb-run -a mvn verify`, as the Linux CI jobs do.
+
+## Inspect authorized HTTP traffic and tunnel HTTPS
+
+1. Choose **Start proxy**. Javelin opens a new session and displays
+   `127.0.0.1` with a port assigned by the operating system.
+2. Configure your client to use that address as its HTTP proxy. In Firefox,
+   use the same HTTP proxy for HTTPS. Update the port each time you start
+   the proxy. Javelin leaves system settings unchanged. Other local processes
+   can use the listener while it is running, so use a trusted machine.
+3. For plain HTTP, select an exchange to see the URL, headers, response status
+   and elapsed time. Credentials, tokens and cookies appear in full.
+4. For HTTPS, the browser negotiates TLS directly with the destination through
+   the tunnel. No certificate installation is required. When the connection
+   closes, a **CONNECT** row shows the host, port, tunnel status and duration.
+   A browser can reuse one tunnel for many requests. A 200 on that row means
+   the tunnel opened. Individual HTTPS requests and responses remain encrypted.
+5. Choose **Stop proxy** and remove the proxy setting from your client. Stopping
+   closes active connections. Starting again creates another session.
+
+The proxy accepts absolute HTTP URLs without user information or fragments
+and CONNECT targets with an explicit host and port. It forwards one plain
+HTTP request per connection. HTTP upgrades and plain HTTP streaming are
+unsupported. Each plain HTTP body is buffered up to 2 MiB for forwarding
+and excluded from the inspector. Tunnels relay bytes without inspecting the
+protocol or restricting the destination port.
+
+The proxy allows 16 concurrent connections. Plain HTTP exchanges and tunnel
+setup have a 30-second deadline. Established tunnels close after two minutes
+of inactivity. Capture stops after 1,000 displayed live exchanges across
+sessions. Restart Javelin to capture more. Live traffic stays in memory.
+The proxy never saves, logs or replays captured traffic.
 
 ## Start here for a new session
 
@@ -86,10 +117,9 @@ Maven modules incrementally when there is a concrete benefit.
 
 ### How traffic reaches the inspector
 
-A HAR (HTTP Archive) importer and the live proxy will both produce the same
-exchange model. This lets us build and test the inspector with offline fixtures
-before opening a listening socket. A researcher can select an exchange, inspect
-headers, content and timing, then bookmark it for a case.
+The HAR importer and HTTP proxy produce the same immutable exchanges.
+The desktop batches live updates into the session created when capture starts.
+Switching sessions leaves the capture destination unchanged.
 
 Keep blocking storage and analysis work off Netty event loops and the JavaFX
 Application Thread. Send immutable snapshots to the UI in batches, bound queues

@@ -48,7 +48,7 @@ public final class JavelinApplication extends Application {
     @Override
     public void stop() {
         if (workspace != null) {
-            workspace.cancelImport();
+            workspace.shutdown();
         }
         if (preferences != null && workspace != null) {
             try {
