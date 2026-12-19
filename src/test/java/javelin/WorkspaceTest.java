@@ -1,5 +1,6 @@
 package javelin;
 
+import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -12,6 +13,8 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -50,7 +53,7 @@ class WorkspaceTest {
     void inspectorCanSwitchToTheResponseTab() throws Exception {
         withWorkspace((stage, root, app) -> {
             TabPane tabs = (TabPane) root.lookup(".tab-pane");
-            tabs.getSelectionModel().selectLast();
+            tabs.getSelectionModel().select(1);
 
             assertEquals("Response", tabs.getSelectionModel().getSelectedItem().getText());
         });
@@ -85,6 +88,63 @@ class WorkspaceTest {
 
             assertEquals(new WorkspaceSettings(true, false, false), restored.settings());
         });
+    }
+
+    @Test
+    void importedRowsAndDetailsFollowSessionSelection() throws Exception {
+        withWorkspace((stage, root, app) -> {
+            importAndWait(root, Path.of("src/test/resources/sample.har"));
+            TableView<?> table = (TableView<?>) root.lookup(".table-view");
+            TabPane tabs = (TabPane) root.lookup(".tab-pane");
+            ListView<?> sessions = (ListView<?>) root.lookup(".list-view");
+
+            assertEquals(1, table.getItems().size());
+            table.getSelectionModel().selectFirst();
+            assertEquals("POST https://example.test/?[masked]", detail(tabs, 0).strip());
+            assertEquals("Status 201", detail(tabs, 1).strip());
+            assertTrue(detail(tabs, 2).contains("wait: 6.0 ms"));
+
+            importAndWait(root, Path.of("src/test/resources/missing.har"));
+
+            assertEquals(2, sessions.getItems().size());
+            assertEquals("Status 201", detail(tabs, 1).strip());
+            sessions.getSelectionModel().selectFirst();
+            assertTrue(table.getItems().isEmpty());
+            assertEquals("", detail(tabs, 0));
+            sessions.getSelectionModel().selectLast();
+            assertEquals(1, table.getItems().size());
+        });
+    }
+
+    @Test
+    void cancellingBeforeTheWorkerFinishesKeepsTheOriginalSession() throws Exception {
+        withWorkspace((stage, root, app) -> {
+            root.importHar(Path.of("src/test/resources/sample.har"));
+            root.cancelImport();
+
+            assertEquals(1, ((ListView<?>) root.lookup(".list-view")).getItems().size());
+            assertTrue(root.lookupAll(".muted").stream().filter(Label.class::isInstance)
+                    .map(Label.class::cast).anyMatch(label -> "Import cancelled".equals(label.getText())));
+        });
+    }
+
+    private static String detail(TabPane tabs, int index) {
+        return ((TextArea) tabs.getTabs().get(index).getContent()).getText();
+    }
+
+    private static void importAndWait(Workspace root, Path file) {
+        Button open = root.lookupAll(".button").stream().filter(Button.class::isInstance)
+                .map(Button.class::cast).filter(button -> "Import HAR".equals(button.getText()))
+                .findFirst().orElseThrow();
+        Object key = new Object();
+        root.importHar(file);
+        var subscription = open.textProperty().subscribe((old, text) -> {
+            if ("Import HAR".equals(text)) {
+                Platform.runLater(() -> Platform.exitNestedEventLoop(key, null));
+            }
+        });
+        Platform.enterNestedEventLoop(key);
+        subscription.unsubscribe();
     }
 
     private static CheckMenuItem option(Workspace root, String text) {
