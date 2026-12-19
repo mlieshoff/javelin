@@ -18,8 +18,15 @@ mvn javafx:run
 The first command builds the project and runs unit and JavaFX tests. The
 second opens the JavaFX desktop. Drag the dividers to resize panels. Use
 **New session** to create an empty session and switch sessions in the list.
-The inspector has Request and Response tabs. Sessions last for this run only.
-Traffic capture and import are planned for later milestones.
+Use **Import HAR** to open an HTTP(S) archive in a new session. Select a row
+to inspect its request, response and timings. Imports stay in memory for this
+run only. Each file can contain up to 10,000 exchanges and occupy up to 8 MiB.
+Restart after five imports to free memory and import more files.
+
+The traffic table and inspector show complete URLs and all header values,
+including credentials, tokens and cookies. Check the screen before sharing it
+or taking screenshots. Javelin omits bodies and does not log, save or replay
+imported traffic.
 
 Use **Settings** to toggle the dark theme, session list and inspector.
 On normal exit, Javelin saves those three choices locally using Java Preferences.
