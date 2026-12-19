@@ -41,7 +41,7 @@
 - Create **exactly one** PR targeting `main` using `.github/PULL_REQUEST_TEMPLATE.md`.
 - Link story and tasks, provide QA results, test commands, limitations and risks.
 - Do not create duplicate PRs; update existing story PR if one already exists.
-- Report PR URL and stop for human review and merge.
+- Report PR number and stop for human review and merge.
 
 ## 6. Human release
 

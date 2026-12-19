@@ -36,6 +36,7 @@ Pull Request creation.
 6. **Templates:** Use repository templates in `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md`. Preserve their sections when composing GitHub issue/PR bodies.
 7. **Secrets:** Never print, store or commit credentials, tokens, personal data or secrets. Never access global Git/SSH settings or credentials directly. Use only preconfigured, authorized GitHub tooling.
 8. **Ambiguity:** Ask the user before making material product, security, architecture or destructive decisions. Otherwise proceed autonomously within scope.
+9. **Identity privacy:** Never include the project owner's real name or GitHub username in authored content, including code, package names, documentation, examples, screenshots, branch names, commit messages, issues, PRs, comments, chat replies and handovers. Avoid identifying paths, URLs and account mentions. Use relative links, issue numbers and neutral placeholders. Never echo identifiers discovered during checks. Follow the privacy checks in `.ai/standards/documentation.md`.
 
 ## Mandatory lifecycle
 
@@ -56,7 +57,7 @@ Use Java 25, JavaFX and Maven. Run `mvn verify` from the repository root for app
 ## Execution and reporting
 
 Before work: state planned issue/branch structure and any blocking questions.
-At handover: provide story issue, task issues, branch, commit IDs, PR URL, test commands/results, QA status and residual risks.
+At handover: provide story issue, task issues, branch, commit IDs, PR number, test commands/results, QA status and residual risks.
 Do not automatically close issues or mark a release complete. GitHub API/network access requires separately granted credentials and permissions.
 
 ## Architecture Standards

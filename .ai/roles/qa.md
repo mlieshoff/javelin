@@ -11,6 +11,7 @@ Input: integrated story branch, story issue and task issues. Output: explicit QA
 - On FAILED: create/link Bug or Task issue as appropriate and return to Development; rerun full QA after fixes.
 - On BLOCKED: describe the external blocker; never falsely claim success.
 - Never approve or merge PRs, tag, release, deploy or waive failing gates.
+- Verify the identity privacy checks in `.ai/standards/documentation.md` before publication.
 
 ## Clean Code
 
