@@ -5,8 +5,21 @@ Inspired by Charles Proxy, it will help open-source intelligence (OSINT) researc
 inspect traffic they are authorized to capture, organize findings by case and
 produce reports that link observations back to their sources.
 
-**Project status — planning.** The repository contains development guidance.
-There is no Maven build, runnable application or installer yet.
+## Run the desktop skeleton
+
+Install JDK 25 and Apache Maven 3.9. Check that `mvn --version` reports Java 25.
+From the repository root, run these commands in order.
+
+```sh
+mvn verify
+mvn javafx:run
+```
+
+The first command runs JUnit without a display and builds the project. The
+second requires a graphical desktop and opens an empty **Javelin** window
+with a preferred content size of 960 × 640. Close the window to exit.
+Maven resolves JavaFX for the host platform. Traffic capture and inspection
+are planned features.
 
 ## Start here for a new session
 
@@ -16,12 +29,8 @@ There is no Maven build, runnable application or installer yet.
 3. Keep this README current when a decision changes or a milestone ships.
    Record implementation details and verification evidence in the related issues and PR.
 
-The next proposed step is to bootstrap a Maven project that opens a JavaFX window
-and runs a first JUnit test.
-
 [Tests](.github/workflows/tests.yml) runs on pull requests into `main` and pushes
-to `main`. Before bootstrap, the job reports that Maven verification was skipped.
-Once the root POM exists, it runs `mvn verify` on Linux with Temurin 25.
+to `main`. It runs `mvn verify` on Linux with Temurin 25.
 [Release verification](.github/workflows/release-verification.yml) is a manual
 check on Linux, macOS and Windows. It requires a Maven project and does not
 create installers, tags or releases.
@@ -99,8 +108,6 @@ subject to human approval.
 
 ## Development and verification
 
-Once the root `pom.xml` exists, run `mvn verify` from the repository root
-with JDK 25. Until then, follow the documentation checks in the
-[testing standards](.ai/standards/testing.md). The
-[feature workflow](.ai/workflows/feature-development.md) covers story planning,
-task branches, QA and human review.
+See the [testing standards](.ai/standards/testing.md) for Maven and JUnit
+conventions. The [feature workflow](.ai/workflows/feature-development.md)
+covers story planning, task branches, QA and human review.
