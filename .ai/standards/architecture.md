@@ -2,7 +2,7 @@
 
 ## Purpose and Scope
 
-These rules apply to all AI-assisted changes in this Chrome and Firefox browser extension. The goal is a coherent, maintainable, testable architecture without unnecessary complexity. The existing project architecture is authoritative unless the human explicitly approves a change.
+These rules apply to all AI-assisted changes in Javelin, a JavaFX desktop proxy for Linux, macOS and Windows. The goal is a coherent, maintainable, testable architecture without unnecessary complexity. The existing project architecture is authoritative unless the human explicitly approves a change.
 
 ## 1. Understand Before Changing
 
@@ -14,16 +14,17 @@ These rules apply to all AI-assisted changes in this Chrome and Firefox browser 
 
 ## 2. Structure and Responsibilities
 
-- Keep shared panel, capture, export, and report behavior in `shared/`.
-- Keep browser-specific manifests, entry points, and API adapters in `chrome/` and `firefox/`. Preserve the adapter paths expected by extension packaging.
-- Keep Node.js verification and release tooling in `scripts/` and tests in `test/`. Keep Node.js built-ins out of extension modules.
-- Keep browser API calls at the existing boundaries and avoid circular module dependencies.
+- Start with a modular monolith. Separate application startup, JavaFX views, core models, proxy networking, storage, analysis and export by responsibility. Add Maven modules only when justified and approved.
+- Keep core models independent of JavaFX, Netty and JDBC. Pass immutable snapshots to the UI. Never retain network buffers in views.
+- Update controls on the JavaFX Application Thread. Batch traffic updates and keep blocking work off both the UI thread and Netty event loops. Bound queues and payload retention.
+- Prefer Netty for networking, JSSE for TLS, SQLite via JDBC for local persistence, Jackson for JSON and SLF4J with Logback for logging. AtlantaFX is the preferred optional theme. These choices do not authorize dependency installation.
+- Default to loopback for local capture. Require explicit human approval for changes to trust stores, interception, network exposure or sensitive data retention.
 
 ## 3. Dependencies and Abstractions
 
 - Prefer existing libraries, components, and established patterns.
-- Prefer standard browser APIs or Node.js built-ins in their respective runtimes where sufficient.
-- Introduce an abstraction when it represents a meaningful contract, such as the browser API adapters.
+- Prefer JDK and JavaFX APIs where sufficient.
+- Introduce an abstraction when it represents a meaningful contract, such as the storage adapters.
 - Favor composition over inheritance when it reduces coupling.
 - Use dependency injection consistently with the existing project; avoid service locators and hidden global mutable state.
 - Do not introduce new frameworks, modules, architectural layers, or dependencies without human approval.
@@ -32,7 +33,7 @@ These rules apply to all AI-assisted changes in this Chrome and Firefox browser 
 ## 4. Data and API Contracts
 
 - Preserve existing public APIs and observable behavior unless a change is explicitly requested.
-- Treat capture and report formats, extension messages, and storage formats as compatibility-sensitive.
+- Treat capture and report formats, session models, and storage formats as compatibility-sensitive.
 - Validate input at appropriate boundaries and provide actionable errors without exposing secrets.
 - Keep mapping responsibilities explicit and consistent; do not leak persistence-specific objects across boundaries unless established project conventions require it.
 - Keep network and storage side effects explicit.
@@ -51,11 +52,11 @@ These rules apply to all AI-assisted changes in this Chrome and Firefox browser 
 ## 6. Testing and Observability
 
 - Design components so core behavior can be tested without live external systems where practical.
-- Follow `.ai/standards/testing.md` for Node.js test and assertion conventions.
+- Follow `.ai/standards/testing.md` for JUnit and Maven conventions.
 - Test behavior and contracts rather than implementation details.
 - Add integration tests when behavior crosses real component boundaries and unit tests alone are insufficient.
 - Use the project's existing logging and metrics conventions; avoid noisy or sensitive logs.
-- Run `node --test` from the repository root, and report any failures honestly.
+- Report all verification failures honestly.
 
 ## 7. Change Scope and Architecture Decisions
 
@@ -112,7 +113,7 @@ Before marking a story ready for human review, verify:
 - [ ] No unapproved dependencies, frameworks, modules, or architectural patterns were added.
 - [ ] Public contracts and persistence schemas are preserved or approved changes are documented.
 - [ ] Security and tenant boundaries remain intact where applicable.
-- [ ] Relevant unit/integration tests exist and the results of `node --test` are reported.
+- [ ] Relevant unit/integration tests exist and the results of applicable checks are reported.
 - [ ] No unrelated refactoring or changes outside the project workspace occurred.
 - [ ] Architectural tradeoffs and any remaining risks are documented in the Pull Request.
 

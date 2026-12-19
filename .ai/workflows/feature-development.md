@@ -11,22 +11,21 @@
 
 - Transform chat feature request into a template-compliant User Story.
 - Write verifiable acceptance criteria and explicit exclusions.
-- Obtain and record the human-selected release version before implementing the version update for a story PR targeting `main`.
+- Keep preparation free of version changes. Record human release decisions separately for release work.
 - Create GitHub issue and record its number.
 
 ## 2. Plan and tasks
 
-- Create `story/<story-number>-<slug>` from updated `origin/main`.
+- Create the integration branch from updated `origin/main` following the Git standards.
 - Split work into small Task issues using the task template and link the story.
 - For each task, create `task/<task-number>-<slug>` from story branch.
 
 ## 3. Implement
 
-- Implement the task within scope and cover behavior changes with relevant `node:test` tests.
-- Run `node --test` from the repository root on the task branch; commit and push.
+- Implement the task within scope and cover behavior changes with relevant `JUnit Jupiter` tests.
+- Run the applicable checks in the testing standard on the task branch; commit and push.
 - Integrate task branches into story branch only (merge or cherry-pick with explicit traceability).
-- Resolve conflicts and rerun `node --test` on story branch.
-- Commit the selected version in `VERSION` and both browser manifests together. Verify the integrated branch with `node scripts/check-extension-version.mjs HEAD origin/main`.
+- Resolve conflicts and repeat the applicable checks on the integration branch.
 
 ## 4. QA gate
 
@@ -51,4 +50,4 @@
 
 ## Failure handling
 
-- Missing permissions, inaccessible GitHub, unavailable Node.js, dirty working tree, failed tests or unsafe out-of-workspace requests are BLOCKED, not permission to bypass policy.
+- Missing permissions, inaccessible GitHub, missing required build tools, dirty working tree, failed tests or unsafe out-of-workspace requests are BLOCKED, not permission to bypass policy.

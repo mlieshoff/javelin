@@ -1,6 +1,6 @@
 # Clean Code Standards — Mandatory
 
-These rules apply to all JavaScript implementation, refactoring, code review, and QA work. Existing repository conventions and explicit requirements take precedence over stylistic preferences. Apply these principles pragmatically; they are not excuses for unrelated changes.
+These rules apply to all Java implementation, refactoring, code review, and QA work. Existing repository conventions and explicit requirements take precedence over stylistic preferences. Apply these principles pragmatically; they are not excuses for unrelated changes.
 
 ## 1. Simplicity and scope
 
@@ -21,9 +21,9 @@ These rules apply to all JavaScript implementation, refactoring, code review, an
 - Avoid boolean-flag parameters that make calls ambiguous; use clearer APIs when justified.
 - Keep module boundaries intact and avoid cyclic dependencies.
 
-## 3. JavaScript practices
+## 3. Java practices
 
-- Prefer `const` for bindings that stay fixed and `let` for bindings that change.
+- Prefer immutable data and records where appropriate.
 - Preserve existing return and error contracts.
 - Handle synchronous errors and promise rejections explicitly. Preserve error causes and provide useful context.
 - Clean up resources, listeners, and timers at the appropriate lifecycle boundary.
@@ -39,7 +39,7 @@ These rules apply to all JavaScript implementation, refactoring, code review, an
 ## 5. Tests and design for testability
 
 - Separate business decisions from I/O and external systems where it materially improves testability.
-- Write meaningful tests using `node:test` for new behavior and regression tests for reproducible defects.
+- Write meaningful tests using `JUnit Jupiter` for new behavior and regression tests for reproducible defects.
 - Test observable outcomes, boundaries, and relevant failure cases, not private implementation details.
 - Keep tests independent, deterministic, readable, and fast; avoid sleeps and real network calls in unit tests.
 - Do not overmock internal collaborators or change production behavior solely to satisfy a test.
@@ -63,7 +63,7 @@ Before committing, check:
 - [ ] Error handling and resource management are appropriate.
 - [ ] New behavior and relevant edge cases have meaningful tests.
 - [ ] Existing project style and API contracts are preserved.
-- [ ] `node --test` was executed and results are reported accurately.
+- [ ] Applicable verification was executed and results are reported accurately.
 
 ## 8. QA review expectations
 

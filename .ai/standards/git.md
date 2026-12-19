@@ -2,6 +2,7 @@
 
 - Protected base: `main`; never commit, push or merge directly into it.
 - Story branch: `story/<issue-number>-<slug>` from updated `origin/main`.
+- For non-release preparation use `prep/<issue-number>-<slug>` as the story integration branch. Review legacy release automation before starting release stories.
 - Task branches: `task/<issue-number>-<slug>` from the story branch.
 - Integrate task branches into story branch after task verification. Never merge to main.
 - One GitHub PR per User Story, from story branch to `main`, only after QA PASSED.

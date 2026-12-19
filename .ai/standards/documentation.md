@@ -34,7 +34,7 @@ Routine implementation details do not require separate documentation.
 The QA agent MUST document:
 
 - Acceptance criteria verification results.
-- The exact test commands and results, including `node --test` and the version check when applicable.
+- Exact verification commands and results, including `mvn verify` for application changes.
 - Identified defects and unresolved issues.
 - Any limitations of the performed testing.
 - The final QA status: PASSED, FAILED, or BLOCKED.
