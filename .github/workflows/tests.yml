@@ -17,30 +17,12 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-          fetch-depth: 0
-
-      - name: Check Maven project layout
-        id: project
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [[ -f pom.xml ]]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          elif git ls-files -- '*.java' '*/pom.xml' | grep -q . || git cat-file -e "$BASE_SHA:pom.xml" 2>/dev/null; then
-            echo "::error::Missing root pom.xml for Maven project."
-            exit 1
-          else
-            echo "::notice::No Maven project yet. No application tests ran."
-            echo "No root pom.xml yet. Maven verification skipped." >> "$GITHUB_STEP_SUMMARY"
-          fi
 
       - name: Set up Java 25
-        if: steps.project.outputs.ready == 'true'
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '25'
 
       - name: Verify Maven project
-        if: steps.project.outputs.ready == 'true'
         run: mvn --batch-mode --no-transfer-progress verify
