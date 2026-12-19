@@ -15,7 +15,7 @@ mvn verify
 mvn javafx:run
 ```
 
-The first command runs JUnit without a display and builds the project. The
+The first command builds the project and runs unit and JavaFX tests. The
 second opens the JavaFX desktop. Drag the dividers to resize panels. Use
 **New session** to create an empty session and switch sessions in the list.
 The inspector has Request and Response tabs. Sessions last for this run only.
@@ -25,8 +25,8 @@ Use **Settings** to toggle the dark theme, session list and inspector.
 On normal exit, Javelin saves those three choices locally using Java Preferences.
 Panel widths and sessions are not saved.
 
-With a graphical display, run `mvn -Dtest=DesktopSmoke verify` separately to
-exercise the controls and check that preferences survive reopening.
+The tests require a graphical display. On headless Linux with Xvfb installed,
+use `xvfb-run -a mvn verify`, as the Linux CI jobs do.
 
 ## Start here for a new session
 

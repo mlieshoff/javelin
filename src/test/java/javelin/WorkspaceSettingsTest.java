@@ -18,20 +18,26 @@ class WorkspaceSettingsTest {
 
     @Test
     void missingSettingsOpenBothPanelsInLightMode() {
-        assertEquals(new WorkspaceSettings(false, true, true), WorkspaceSettings.load(node));
+        WorkspaceSettings loaded = WorkspaceSettings.load(node);
+
+        assertEquals(new WorkspaceSettings(false, true, true), loaded);
     }
 
     @Test
     void invalidSettingFallsBackWithoutResettingOtherChoices() throws BackingStoreException {
         new WorkspaceSettings(true, false, false).save(node);
         node.put("sessionsVisible", "invalid");
-        assertEquals(new WorkspaceSettings(true, true, false), WorkspaceSettings.load(node));
+        WorkspaceSettings loaded = WorkspaceSettings.load(node);
+
+        assertEquals(new WorkspaceSettings(true, true, false), loaded);
     }
 
     @Test
     void independentChoicesSurviveReload() throws BackingStoreException {
         var settings = new WorkspaceSettings(true, false, true);
         settings.save(node);
-        assertEquals(settings, WorkspaceSettings.load(node));
+        WorkspaceSettings loaded = WorkspaceSettings.load(node);
+
+        assertEquals(settings, loaded);
     }
 }
