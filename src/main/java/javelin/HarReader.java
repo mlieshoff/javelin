@@ -9,13 +9,11 @@ import java.io.InputStream;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 final class HarReader {
     static final int MAX_BYTES = 8 * 1024 * 1024;
     private static final int MAX_ENTRIES = 10000;
-    private static final Set<String> VISIBLE_HEADERS = Set.of("content-type", "content-length", "accept");
     private static final Set<String> PHASES = Set.of("blocked", "dns", "connect", "ssl", "send", "wait", "receive");
     private static final JsonFactory JSON = JsonFactory.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
@@ -59,7 +57,7 @@ final class HarReader {
                     case "request" -> fields(parser, key -> {
                         switch (key) {
                             case "method" -> method = text(parser);
-                            case "url" -> url = maskedUrl(text(parser));
+                            case "url" -> url = validatedUrl(text(parser));
                             case "headers" -> request = headers(parser);
                         }
                     }, "method", "url");
@@ -88,13 +86,12 @@ final class HarReader {
         }
     }
 
-    private static String maskedUrl(String value) throws IOException {
+    private static String validatedUrl(String value) throws IOException {
         try {
             URI uri = URI.create(value);
             require(uri.getHost() != null && ("https".equalsIgnoreCase(uri.getScheme())
                     || "http".equalsIgnoreCase(uri.getScheme())));
-            return uri.getScheme() + "://" + uri.getHost() + (uri.getPort() < 0 ? "" : ":" + uri.getPort())
-                    + uri.getRawPath() + (uri.getRawQuery() == null ? "" : "?[masked]");
+            return value;
         } catch (IllegalArgumentException invalid) {
             throw new IOException("Invalid HAR URL");
         }
@@ -113,8 +110,7 @@ final class HarReader {
             }, "name", "value");
             String name = header.get("name");
             require(!name.isBlank());
-            result.append(name).append(": ").append(VISIBLE_HEADERS.contains(name.toLowerCase(Locale.ROOT))
-                    ? header.get("value") : "[masked]").append('\n');
+            result.append(name).append(": ").append(header.get("value")).append('\n');
         }
         return result.toString();
     }

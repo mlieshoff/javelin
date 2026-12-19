@@ -11,17 +11,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class HarReaderTest {
     private static final String ENTRY = """
-            {"request":{"url":"https://hidden@example.test/path?q=hidden#hidden","method":"GET",
+            {"request":{"url":"https://sample@example.test/path?q=a%20b&q=2#part","method":"GET",
              "headers":[{"name":"Authorization","value":"hidden"}]},
              "response":{"status":200,"content":{"text":"hidden"},
-             "headers":[{"value":"12","name":"Content-Length"},{"name":"Set-Cookie","value":"hidden"}]},
+             "headers":[{"value":"12","name":"Content-Length"},{"name":"Set-Cookie","value":"hidden"},
+                         {"name":"Set-Cookie","value":"second"}]},
              "time":12.5,"timings":{"dns":-1,"wait":10}}
             """;
 
     @Test
-    void keepsOnlyInspectionData() throws IOException {
-        var expected = new Exchange("GET", "https://example.test/path?[masked]", 200, 12.5,
-                "Authorization: [masked]\n", "Content-Length: 12\nSet-Cookie: [masked]\n", "wait: 10.0 ms\n");
+    void preservesOriginalUrlAndRepeatedHeadersWithoutBodies() throws IOException {
+        var expected = new Exchange("GET", "https://sample@example.test/path?q=a%20b&q=2#part", 200, 12.5,
+                "Authorization: hidden\n", "Content-Length: 12\nSet-Cookie: hidden\nSet-Cookie: second\n", "wait: 10.0 ms\n");
 
         assertEquals(List.of(expected, expected), read(ENTRY + "," + ENTRY));
         assertEquals(List.of(), read(""));

@@ -100,14 +100,15 @@ class WorkspaceTest {
 
             assertEquals(1, table.getItems().size());
             table.getSelectionModel().selectFirst();
-            assertEquals("POST https://example.test/?[masked]", detail(tabs, 0).strip());
-            assertEquals("Status 201", detail(tabs, 1).strip());
+            assertEquals("POST https://example.test/?x=sample\n\nAuthorization: example\nCookie: demo=one",
+                    detail(tabs, 0).strip());
+            assertEquals("Status 201\n\nSet-Cookie: demo=two", detail(tabs, 1).strip());
             assertTrue(detail(tabs, 2).contains("wait: 6.0 ms"));
 
             importAndWait(root, Path.of("src/test/resources/missing.har"));
 
             assertEquals(2, sessions.getItems().size());
-            assertEquals("Status 201", detail(tabs, 1).strip());
+            assertEquals("Status 201\n\nSet-Cookie: demo=two", detail(tabs, 1).strip());
             sessions.getSelectionModel().selectFirst();
             assertTrue(table.getItems().isEmpty());
             assertEquals("", detail(tabs, 0));
