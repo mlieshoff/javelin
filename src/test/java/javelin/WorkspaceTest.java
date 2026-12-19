@@ -39,7 +39,7 @@ class WorkspaceTest {
     void newSessionIsSelectedAndSwitchingUpdatesTheTitle() throws Exception {
         withWorkspace((stage, root, app) -> {
             ListView<?> sessions = (ListView<?>) root.lookup(".list-view");
-            ((Button) root.lookup(".button")).fire();
+            ((Button) root.lookup("#new-session")).fire();
 
             assertEquals("Session 2", sessions.getSelectionModel().getSelectedItem());
 

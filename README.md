@@ -1,6 +1,6 @@
 # Javelin
 
-Javelin is a planned desktop proxy and traffic inspector for **Linux, macOS and Windows**.
+Javelin is a desktop HTTP proxy and traffic inspector for **Linux, macOS and Windows**.
 Inspired by Charles Proxy, it will help open-source intelligence (OSINT) researchers
 inspect traffic they are authorized to capture, organize findings by case and
 produce reports that link observations back to their sources.
@@ -15,7 +15,7 @@ mvn verify
 mvn javafx:run
 ```
 
-The first command builds the project and runs unit and JavaFX tests. The
+The first command builds the project and runs unit and integration tests. The
 second opens the JavaFX desktop. Drag the dividers to resize panels. Use
 **New session** to create an empty session and switch sessions in the list.
 Use **Import HAR** to open an HTTP(S) archive in a new session. Select a row
@@ -34,6 +34,27 @@ Panel widths and sessions are not saved.
 
 The tests require a graphical display. On headless Linux with Xvfb installed,
 use `xvfb-run -a mvn verify`, as the Linux CI jobs do.
+
+## Inspect authorized HTTP traffic
+
+1. Choose **Start proxy**. Javelin opens a new session and displays
+   `127.0.0.1` with a port assigned by the operating system.
+2. Configure your test client to use that address as its HTTP proxy. Javelin
+   leaves system settings unchanged. Other local processes can use the listener
+   while it is running, so start it only on a trusted machine.
+3. Send a plain HTTP request to an authorized destination. Select the exchange
+   to see its URL, headers, response status and elapsed time. The inspector
+   shows credentials, tokens and cookies in full. Live traffic stays in memory.
+4. Choose **Stop proxy** and remove the proxy setting from your client. Stopping
+   closes active connections. Starting again creates another session.
+
+The proxy forwards one request per connection. It accepts absolute HTTP URLs
+without embedded user information or fragments. HTTPS tunnels, upgrades and
+streaming are unsupported. Each request and response body is buffered up to
+2 MiB for forwarding and excluded from the inspector. The proxy allows 16
+concurrent connections and a 30-second deadline per connection. It stops
+after displaying 1,000 live exchanges across sessions. Restart Javelin to
+capture more. The proxy never saves, logs or replays captured traffic.
 
 ## Start here for a new session
 
@@ -86,10 +107,9 @@ Maven modules incrementally when there is a concrete benefit.
 
 ### How traffic reaches the inspector
 
-A HAR (HTTP Archive) importer and the live proxy will both produce the same
-exchange model. This lets us build and test the inspector with offline fixtures
-before opening a listening socket. A researcher can select an exchange, inspect
-headers, content and timing, then bookmark it for a case.
+The HAR importer and HTTP proxy produce the same immutable exchanges.
+The desktop batches live updates into the session created when capture starts.
+Switching sessions leaves the capture destination unchanged.
 
 Keep blocking storage and analysis work off Netty event loops and the JavaFX
 Application Thread. Send immutable snapshots to the UI in batches, bound queues
