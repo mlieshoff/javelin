@@ -17,8 +17,14 @@ There is no Maven build, runnable application or installer yet.
    Record implementation details and verification evidence in the related issues and PR.
 
 The next proposed step is to bootstrap a Maven project that opens a JavaFX window
-and runs a first JUnit test. The existing GitHub Actions still assume a browser
-extension. Plan their migration before relying on them for Java builds or releases.
+and runs a first JUnit test.
+
+[Tests](.github/workflows/tests.yml) runs on pull requests into `main` and pushes
+to `main`. Before bootstrap, the job reports that Maven verification was skipped.
+Once the root POM exists, it runs `mvn verify` on Linux with Temurin 25.
+[Release verification](.github/workflows/release-verification.yml) is a manual
+check on Linux, macOS and Windows. It requires a Maven project and does not
+create installers, tags or releases.
 
 ## Technology decisions
 
